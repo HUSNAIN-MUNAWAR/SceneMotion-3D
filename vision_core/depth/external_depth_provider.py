@@ -16,3 +16,7 @@ class ExternalDepthProvider:
             depth = np.asarray(Image.open(self.depth_path).convert('F'), dtype='float32')
         conf = np.ones_like(depth, dtype='float32') * 0.5
         return {"depth": depth, "confidence": conf, "warning": "External depth scale depends on the supplied file."}
+
+    def predict(self, image_path: str):
+        """Expose the common provider contract used by the depth-map pipeline."""
+        return self.estimate(image_path)

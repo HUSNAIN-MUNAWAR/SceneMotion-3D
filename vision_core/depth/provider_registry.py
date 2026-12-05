@@ -1,5 +1,4 @@
 from __future__ import annotations
-from pathlib import Path
 from .fallback_depth import FallbackDepthProvider
 from .external_depth_provider import ExternalDepthProvider
 from .rgbd_depth_provider import RGBDDepthProvider
