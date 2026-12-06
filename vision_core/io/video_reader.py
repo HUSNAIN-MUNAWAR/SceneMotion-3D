@@ -2,6 +2,7 @@ from pathlib import Path
 from dataclasses import dataclass, asdict
 import cv2
 
+
 @dataclass
 class VideoMetadata:
     path: str
@@ -13,6 +14,7 @@ class VideoMetadata:
 
     def to_dict(self):
         return asdict(self)
+
 
 def read_video_metadata(video_path: str | Path) -> VideoMetadata:
     video_path = Path(video_path)

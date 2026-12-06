@@ -18,10 +18,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.get("/health", tags=["health"])
 @app.get("/api/health", tags=["health"])
 def health():
     return {"status": "ok", "service": "SceneMotion 3D", "dependencies": {"opencv": "required", "redis": "optional"}}
+
 
 app.include_router(video_router)
 app.include_router(jobs_router)

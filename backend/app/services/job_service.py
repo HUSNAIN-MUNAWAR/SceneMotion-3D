@@ -8,13 +8,16 @@ from workers.pipeline_worker import run_pipeline_job
 
 storage = LocalStorage()
 
+
 def create_job_for_video(video_path: Path, config: dict | None = None) -> JobRecord:
     validate_video_path(video_path)
     job_id, out = storage.new_job_dir("job")
     job = JobRecord(job_id=job_id, video_path=video_path, output_dir=out)
     job_store.add(job)
     if (config or {}).get("dry_run"):
-        job_store.update(job_id, status="queued", stage="dry_run", message="Dry-run job created without starting worker thread.")
+        job_store.update(
+            job_id, status="queued", stage="dry_run", message="Dry-run job created without starting worker thread."
+        )
         return job
 
     def progress_cb(progress: int, stage: str, message: str = "") -> None:
@@ -24,12 +27,20 @@ def create_job_for_video(video_path: Path, config: dict | None = None) -> JobRec
         try:
             job_store.update(job_id, status="running", stage="starting", progress=1)
             metrics = run_pipeline_job(video_path, out, config or {}, progress_cb=progress_cb)
-            job_store.update(job_id, status="completed", progress=100, stage="completed", metrics=metrics, warnings=metrics.get("warnings", []))
+            job_store.update(
+                job_id,
+                status="completed",
+                progress=100,
+                stage="completed",
+                metrics=metrics,
+                warnings=metrics.get("warnings", []),
+            )
         except Exception as exc:  # defensive API boundary
             job_store.update(job_id, status="failed", error=str(exc), stage="failed", message=str(exc))
 
     Thread(target=target, daemon=True).start()
     return job
+
 
 def get_sample_path(sample_name: str) -> Path:
     settings = get_settings()

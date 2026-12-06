@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Any
 import threading
 
+
 @dataclass
 class JobRecord:
     job_id: str
@@ -16,6 +17,7 @@ class JobRecord:
     warnings: List[str] = field(default_factory=list)
     error: Optional[str] = None
     metrics: Optional[Dict[str, Any]] = None
+
 
 class JobStore:
     def __init__(self):
@@ -43,5 +45,6 @@ class JobStore:
     def remove(self, job_id: str):
         with self._lock:
             return self._jobs.pop(job_id, None)
+
 
 job_store = JobStore()

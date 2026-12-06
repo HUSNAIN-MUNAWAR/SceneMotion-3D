@@ -13,4 +13,9 @@ def lightweight_local_refinement(points: np.ndarray) -> dict:
     dist = np.linalg.norm(points - med, axis=1)
     mad = np.median(np.abs(dist - np.median(dist))) + 1e-9
     keep = dist < np.median(dist) + 4.0 * mad
-    return {"points": points[keep], "removed": int((~keep).sum()), "method": "mad_outlier_filter", "note": "Educational local cleanup, not full bundle adjustment."}
+    return {
+        "points": points[keep],
+        "removed": int((~keep).sum()),
+        "method": "mad_outlier_filter",
+        "note": "Educational local cleanup, not full bundle adjustment.",
+    }

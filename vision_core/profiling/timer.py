@@ -2,6 +2,7 @@ from __future__ import annotations
 import time
 from contextlib import contextmanager
 
+
 class StageTimer:
     def __init__(self):
         self.timings = {}

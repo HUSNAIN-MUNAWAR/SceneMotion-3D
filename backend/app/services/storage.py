@@ -3,6 +3,7 @@ import uuid
 from backend.app.core.config import get_settings
 from backend.app.core.security import safe_child_path
 
+
 class LocalStorage:
     def __init__(self):
         self.settings = get_settings()

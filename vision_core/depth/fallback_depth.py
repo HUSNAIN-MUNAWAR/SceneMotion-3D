@@ -3,6 +3,7 @@ import cv2
 import numpy as np
 from .depth_provider import DepthProvider
 
+
 class FallbackDepthProvider(DepthProvider):
     name = "fallback_pseudo_depth"
 

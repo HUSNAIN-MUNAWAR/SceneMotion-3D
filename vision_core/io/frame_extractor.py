@@ -2,7 +2,14 @@ from pathlib import Path
 import cv2
 from .video_reader import read_video_metadata
 
-def extract_frames(video_path: str | Path, output_dir: str | Path, target_fps: float = 3.0, max_frames: int = 240, resize_width: int | None = 960) -> dict:
+
+def extract_frames(
+    video_path: str | Path,
+    output_dir: str | Path,
+    target_fps: float = 3.0,
+    max_frames: int = 240,
+    resize_width: int | None = 960,
+) -> dict:
     video_path = Path(video_path)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

@@ -10,7 +10,9 @@ def colorize_depth(depth: np.ndarray):
     return cv2.applyColorMap(arr, cv2.COLORMAP_TURBO)
 
 
-def generate_depth_maps(keyframe_paths: list[str], output_dir: str | Path, provider_name: str = "fallback", max_maps: int = 6) -> dict:
+def generate_depth_maps(
+    keyframe_paths: list[str], output_dir: str | Path, provider_name: str = "fallback", max_maps: int = 6
+) -> dict:
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     provider = get_depth_provider(provider_name)
@@ -25,7 +27,15 @@ def generate_depth_maps(keyframe_paths: list[str], output_dir: str | Path, provi
         cv2.imwrite(str(png), colorize_depth(depth))
         if pred.get("warning"):
             warnings.append(pred["warning"])
-        maps.append({"frame": frame, "npy": str(npy), "png": str(png), "provider": pred.get("provider", provider.name), "confidence": pred.get("confidence", 0.0)})
+        maps.append(
+            {
+                "frame": frame,
+                "npy": str(npy),
+                "png": str(png),
+                "provider": pred.get("provider", provider.name),
+                "confidence": pred.get("confidence", 0.0),
+            }
+        )
     payload = {"maps": maps, "count": len(maps), "provider": provider.name, "warnings": sorted(set(warnings))}
     (output_dir / "depth_metadata.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return payload

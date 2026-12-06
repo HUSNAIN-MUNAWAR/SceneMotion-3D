@@ -1,6 +1,5 @@
 from pathlib import Path
 import json
-import numpy as np
 import cv2
 from vision_core.io.frame_extractor import extract_frames
 from vision_core.keyframes.keyframe_selector import select_keyframes
@@ -29,7 +28,9 @@ def _progress(cb, p, stage, msg=""):
         cb(p, stage, msg)
 
 
-def run_pipeline_job(video_path: str | Path, output_dir: str | Path, config: dict | None = None, progress_cb=None) -> dict:
+def run_pipeline_job(
+    video_path: str | Path, output_dir: str | Path, config: dict | None = None, progress_cb=None
+) -> dict:
     config = config or {}
     timer = StageTimer()
     runtime_warnings: list[str] = []
@@ -38,7 +39,13 @@ def run_pipeline_job(video_path: str | Path, output_dir: str | Path, config: dic
 
     _progress(progress_cb, 5, "frame_extraction", "Extracting video frames")
     with timer.stage("frame_extraction_time"):
-        frame_meta = extract_frames(video_path, output_dir / "frames", target_fps=float(config.get("target_fps", 4)), max_frames=int(config.get("max_frames", 120)), resize_width=int(config.get("resize_width", 800)))
+        frame_meta = extract_frames(
+            video_path,
+            output_dir / "frames",
+            target_fps=float(config.get("target_fps", 4)),
+            max_frames=int(config.get("max_frames", 120)),
+            resize_width=int(config.get("resize_width", 800)),
+        )
     width = frame_meta.get("width") or 800
     height = frame_meta.get("height") or 600
     if frame_meta["frame_paths"]:
@@ -51,11 +58,21 @@ def run_pipeline_job(video_path: str | Path, output_dir: str | Path, config: dic
 
     _progress(progress_cb, 18, "keyframes", "Selecting keyframes")
     with timer.stage("keyframe_selection_time"):
-        kf = select_keyframes(frame_meta["frame_paths"], output_dir / "keyframes", interval=int(config.get("keyframe_interval", 2)), max_keyframes=int(config.get("max_keyframes", 16)))
+        kf = select_keyframes(
+            frame_meta["frame_paths"],
+            output_dir / "keyframes",
+            interval=int(config.get("keyframe_interval", 2)),
+            max_keyframes=int(config.get("max_keyframes", 16)),
+        )
 
     _progress(progress_cb, 32, "features", "Extracting visual features")
     with timer.stage("feature_extraction_time"):
-        feat = extract_features_for_keyframes(kf["keyframe_paths"], output_dir / "features", method=config.get("feature_method", "ORB"), max_features=int(config.get("max_features", 2000)))
+        feat = extract_features_for_keyframes(
+            kf["keyframe_paths"],
+            output_dir / "features",
+            method=config.get("feature_method", "ORB"),
+            max_features=int(config.get("max_features", 2000)),
+        )
     for i, fp in enumerate(kf["keyframe_paths"][:4]):
         try:
             visualize_keypoints(fp, str(output_dir / "features" / f"keypoints_{i:04d}.jpg"), feat["method"])
@@ -64,13 +81,24 @@ def run_pipeline_job(video_path: str | Path, output_dir: str | Path, config: dic
 
     _progress(progress_cb, 45, "matching", "Matching adjacent keyframes")
     with timer.stage("matching_time"):
-        matches = match_feature_sequence(feat["features"], kf["keyframe_paths"], output_dir / "matches", ratio=float(config.get("match_ratio", 0.82)))
-    quality = evaluate_sequence_pairs(kf["keyframe_paths"], matches.get("pairs", []), output_dir / "quality" / "rejected_pairs.json")
-    loop_candidates = detect_loop_candidates(kf["keyframe_paths"], output_dir / "loop_closure", min_gap=int(config.get("loop_min_gap", 4)))
+        matches = match_feature_sequence(
+            feat["features"], kf["keyframe_paths"], output_dir / "matches", ratio=float(config.get("match_ratio", 0.82))
+        )
+    quality = evaluate_sequence_pairs(
+        kf["keyframe_paths"], matches.get("pairs", []), output_dir / "quality" / "rejected_pairs.json"
+    )
+    loop_candidates = detect_loop_candidates(
+        kf["keyframe_paths"], output_dir / "loop_closure", min_gap=int(config.get("loop_min_gap", 4))
+    )
 
     _progress(progress_cb, 58, "visual_odometry", "Estimating relative poses")
     with timer.stage("pose_estimation_time"):
-        poses = estimate_relative_poses(output_dir / "matches", max(0, len(kf["keyframe_paths"]) - 1), intr.K, min_inlier_ratio=float(config.get("min_inlier_ratio", 0.15)))
+        poses = estimate_relative_poses(
+            output_dir / "matches",
+            max(0, len(kf["keyframe_paths"]) - 1),
+            intr.K,
+            min_inlier_ratio=float(config.get("min_inlier_ratio", 0.15)),
+        )
         traj = chain_poses(poses["valid"])
         save_trajectory(traj, output_dir / "trajectory.json")
 
@@ -80,15 +108,25 @@ def run_pipeline_job(video_path: str | Path, output_dir: str | Path, config: dic
 
     _progress(progress_cb, 80, "depth", "Generating depth maps")
     with timer.stage("depth_estimation_time"):
-        depth = generate_depth_maps(kf["keyframe_paths"], output_dir / "depth", provider_name=config.get("depth_provider", "fallback"), max_maps=int(config.get("max_depth_maps", 4)))
+        depth = generate_depth_maps(
+            kf["keyframe_paths"],
+            output_dir / "depth",
+            provider_name=config.get("depth_provider", "fallback"),
+            max_maps=int(config.get("max_depth_maps", 4)),
+        )
 
     _progress(progress_cb, 88, "dense_cloud", "Building dense cloud from depth")
     dense = {"point_count": 0, "ply": None}
     if depth["maps"]:
         with timer.stage("point_cloud_export_time"):
-            dense = export_dense_cloud(depth["maps"][0]["npy"], depth["maps"][0]["frame"], intr.K, output_dir / "pointclouds" / "dense_cloud.ply", stride=int(config.get("dense_stride", 8)))
+            dense = export_dense_cloud(
+                depth["maps"][0]["npy"],
+                depth["maps"][0]["frame"],
+                intr.K,
+                output_dir / "pointclouds" / "dense_cloud.ply",
+                stride=int(config.get("dense_stride", 8)),
+            )
 
-    pair_errors = []
     # keep reprojection metric simple and honest; robust global reprojection needs full tracks.
     mean_reprojection_error = 0.0
     max_reprojection_error = 0.0
@@ -150,14 +188,18 @@ def run_pipeline_job(video_path: str | Path, output_dir: str | Path, config: dic
         "reports": ["report.html", "report.pdf"],
         "pointclouds": ["pointclouds/sparse_cloud.ply", "pointclouds/dense_cloud.ply"],
         "depth_maps": [str(Path(m["png"]).relative_to(output_dir)) for m in depth.get("maps", [])],
-        "match_visualizations": [str(p.relative_to(output_dir)) for p in (output_dir / "matches").glob("matches_*.jpg")],
+        "match_visualizations": [
+            str(p.relative_to(output_dir)) for p in (output_dir / "matches").glob("matches_*.jpg")
+        ],
         "quality_report": "quality/rejected_pairs.json",
         "loop_candidates": "loop_closure/loop_candidates.json",
     }
     (output_dir / "artifacts.json").write_text(json.dumps(artifacts, indent=2), encoding="utf-8")
     try:
         registry = RunRegistry(output_dir.parent)
-        registry.register_run(config, metrics, artifacts, metrics.get("warnings", []), metrics.get("timing_profile", {}))
+        registry.register_run(
+            config, metrics, artifacts, metrics.get("warnings", []), metrics.get("timing_profile", {})
+        )
     except Exception as exc:
         runtime_warnings.append(f"Run registry unavailable: {exc}")
     try:

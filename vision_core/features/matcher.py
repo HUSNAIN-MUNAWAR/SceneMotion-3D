@@ -40,7 +40,9 @@ def ransac_filter_matches(kp1, kp2, matches, reproj_threshold: float = 3.0):
     return [m for m, keep in zip(matches, mask) if keep], mask, F
 
 
-def match_feature_sequence(feature_records: list[dict], keyframe_paths: list[str], output_dir: str | Path, ratio: float = 0.78) -> dict:
+def match_feature_sequence(
+    feature_records: list[dict], keyframe_paths: list[str], output_dir: str | Path, ratio: float = 0.78
+) -> dict:
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     pair_metrics = []
@@ -49,21 +51,31 @@ def match_feature_sequence(feature_records: list[dict], keyframe_paths: list[str
         kp2, desc2, _ = load_feature_npz(feature_records[i + 1]["npz"])
         raw = match_descriptors(desc1, desc2, method, ratio=ratio)
         filt, mask, F = ransac_filter_matches(kp1, kp2, raw)
-        pair_metrics.append({
-            "pair": [i, i + 1],
-            "raw_matches": int(len(raw)),
-            "filtered_matches": int(len(filt)),
-            "inlier_count": int(len(filt)),
-            "inlier_ratio": float(len(filt) / max(len(raw), 1)),
-        })
+        pair_metrics.append(
+            {
+                "pair": [i, i + 1],
+                "raw_matches": int(len(raw)),
+                "filtered_matches": int(len(filt)),
+                "inlier_count": int(len(filt)),
+                "inlier_ratio": float(len(filt) / max(len(raw), 1)),
+            }
+        )
         # visualization
-        img1 = cv2.imread(keyframe_paths[i]); img2 = cv2.imread(keyframe_paths[i+1])
+        img1 = cv2.imread(keyframe_paths[i])
+        img2 = cv2.imread(keyframe_paths[i + 1])
         if img1 is not None and img2 is not None:
             cv_kp1 = [cv2.KeyPoint(float(x), float(y), 1) for x, y in kp1]
             cv_kp2 = [cv2.KeyPoint(float(x), float(y), 1) for x, y in kp2]
-            vis = cv2.drawMatches(img1, cv_kp1, img2, cv_kp2, filt[:80], None, flags=cv2.DrawMatchesFlags_NOT_DRAW_SINGLE_POINTS)
-            cv2.imwrite(str(output_dir / f"matches_{i:04d}_{i+1:04d}.jpg"), vis)
-        np.savez_compressed(output_dir / f"pair_{i:04d}_{i+1:04d}.npz", kp1=kp1, kp2=kp2, matches=np.array([[m.queryIdx, m.trainIdx, m.distance] for m in filt], dtype=np.float32))
+            vis = cv2.drawMatches(
+                img1, cv_kp1, img2, cv_kp2, filt[:80], None, flags=cv2.DrawMatchesFlags_NOT_DRAW_SINGLE_POINTS
+            )
+            cv2.imwrite(str(output_dir / f"matches_{i:04d}_{i + 1:04d}.jpg"), vis)
+        np.savez_compressed(
+            output_dir / f"pair_{i:04d}_{i + 1:04d}.npz",
+            kp1=kp1,
+            kp2=kp2,
+            matches=np.array([[m.queryIdx, m.trainIdx, m.distance] for m in filt], dtype=np.float32),
+        )
     avg_inlier = float(np.mean([m["inlier_ratio"] for m in pair_metrics])) if pair_metrics else 0.0
     avg_matches = float(np.mean([m["filtered_matches"] for m in pair_metrics])) if pair_metrics else 0.0
     payload = {"pairs": pair_metrics, "average_inlier_ratio": avg_inlier, "average_matches": avg_matches}

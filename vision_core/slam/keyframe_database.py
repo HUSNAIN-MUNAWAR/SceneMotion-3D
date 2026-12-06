@@ -2,6 +2,7 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
+
 class KeyframeDatabase:
     def __init__(self):
         self.records = []
@@ -27,7 +28,7 @@ class KeyframeDatabase:
         qn = np.linalg.norm(q) + 1e-12
         scored = []
         for r in self.records:
-            score = float(np.dot(q, r['descriptor']) / (qn * (np.linalg.norm(r['descriptor']) + 1e-12)))
-            scored.append({"frame_id": r['frame_id'], "image_path": r['image_path'], "score": score})
-        scored.sort(key=lambda x: x['score'], reverse=True)
+            score = float(np.dot(q, r["descriptor"]) / (qn * (np.linalg.norm(r["descriptor"]) + 1e-12)))
+            scored.append({"frame_id": r["frame_id"], "image_path": r["image_path"], "score": score})
+        scored.sort(key=lambda x: x["score"], reverse=True)
         return scored[:top_k]

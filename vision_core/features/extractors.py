@@ -3,6 +3,7 @@ import json
 import cv2
 import numpy as np
 
+
 class FeatureExtractor:
     def __init__(self, method: str = "ORB", max_features: int = 2000):
         self.method = method.upper()
@@ -32,7 +33,9 @@ def keypoints_to_array(kps):
     return np.array([kp.pt for kp in kps], dtype=np.float32)
 
 
-def extract_features_for_keyframes(keyframe_paths: list[str], output_dir: str | Path, method: str = "ORB", max_features: int = 2000) -> dict:
+def extract_features_for_keyframes(
+    keyframe_paths: list[str], output_dir: str | Path, method: str = "ORB", max_features: int = 2000
+) -> dict:
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     extractor = FeatureExtractor(method, max_features)
@@ -49,6 +52,11 @@ def extract_features_for_keyframes(keyframe_paths: list[str], output_dir: str | 
         np.savez_compressed(npz, keypoints=pts, descriptors=desc_arr, method=extractor.method)
         features.append({"frame": fp, "npz": str(npz), "keypoint_count": int(len(kps))})
         counts.append(int(len(kps)))
-    payload = {"method": extractor.method, "features": features, "counts": counts, "average_keypoints": float(np.mean(counts)) if counts else 0.0}
+    payload = {
+        "method": extractor.method,
+        "features": features,
+        "counts": counts,
+        "average_keypoints": float(np.mean(counts)) if counts else 0.0,
+    }
     (output_dir / "feature_counts.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return payload

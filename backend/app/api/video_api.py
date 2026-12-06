@@ -8,6 +8,7 @@ from backend.app.services.storage import LocalStorage
 router = APIRouter(prefix="/api/videos", tags=["videos"])
 storage = LocalStorage()
 
+
 @router.get("/samples", response_model=list[SampleVideo])
 def list_samples():
     settings = get_settings()
@@ -17,6 +18,7 @@ def list_samples():
         if p.suffix.lower() in ALLOWED_VIDEO_SUFFIXES:
             samples.append(SampleVideo(name=p.name, path=str(p), size_bytes=p.stat().st_size))
     return samples
+
 
 @router.post("/upload")
 async def upload_video(file: UploadFile = File(...)):

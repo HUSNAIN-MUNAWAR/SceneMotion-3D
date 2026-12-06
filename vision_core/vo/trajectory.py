@@ -19,7 +19,12 @@ def chain_poses(relative_poses: list[dict]) -> dict:
         R_global = R @ R_global
         poses.append({"index": i, "R": R_global.tolist(), "t": t_global.ravel().tolist(), "relative_scale": True})
     positions = [p["t"] for p in poses]
-    return {"poses": poses, "positions": positions, "trajectory_length_relative": trajectory_length(positions), "scale_note": "Relative monocular units only."}
+    return {
+        "poses": poses,
+        "positions": positions,
+        "trajectory_length_relative": trajectory_length(positions),
+        "scale_note": "Relative monocular units only.",
+    }
 
 
 def save_trajectory(trajectory: dict, path: str | Path) -> str:
