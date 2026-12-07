@@ -159,7 +159,9 @@ def render_timing_plot() -> Image.Image:
     values = [timing[name] for name in names]
     fig, ax = plt.subplots(figsize=(6.5, 4.6), facecolor="#09111f")
     ax.set_facecolor("#09111f")
-    colors = ["#35a0ff" if i != max(range(len(values)), key=values.__getitem__) else "#22c55e" for i in range(len(values))]
+    colors = [
+        "#35a0ff" if i != max(range(len(values)), key=values.__getitem__) else "#22c55e" for i in range(len(values))
+    ]
     y = np.arange(len(names))
     ax.barh(y, values, color=colors)
     ax.set_yticks(y)
@@ -209,8 +211,16 @@ def save_landing():
     pill(draw, (612, 706), "real artifacts")
     pill(draw, (774, 706), "relative scale disclosure")
     stat_card(draw, (1038, 334, 1484, 498), "Selected keyframes", format_number(METRICS["selected_keyframes"]))
-    stat_card(draw, (1038, 522, 1484, 686), "Sparse 3D points", format_number(METRICS["sparse_3d_point_count"]), accent=GREEN)
-    stat_card(draw, (1038, 710, 1484, 874), "Dense cloud points", format_number(METRICS["dense_cloud_point_count"]), accent=CYAN)
+    stat_card(
+        draw, (1038, 522, 1484, 686), "Sparse 3D points", format_number(METRICS["sparse_3d_point_count"]), accent=GREEN
+    )
+    stat_card(
+        draw,
+        (1038, 710, 1484, 874),
+        "Dense cloud points",
+        format_number(METRICS["dense_cloud_point_count"]),
+        accent=CYAN,
+    )
     img.save(OUT / "landing_page.png")
 
 
@@ -236,7 +246,13 @@ def save_upload():
     )
     button(draw, (120, 798, 420, 868), "Open completed demo run")
     stat_card(draw, (886, 334, 1484, 500), "Valid pose pairs", format_number(METRICS["valid_pose_pairs"]), accent=GREEN)
-    stat_card(draw, (886, 526, 1484, 692), "Avg matches / pair", format_number(METRICS["average_matches_per_pair"]), accent=CYAN)
+    stat_card(
+        draw,
+        (886, 526, 1484, 692),
+        "Avg matches / pair",
+        format_number(METRICS["average_matches_per_pair"]),
+        accent=CYAN,
+    )
     stat_card(draw, (886, 718, 1484, 884), "Scale mode", str(METRICS["scale_mode"]), accent=AMBER)
     img.save(OUT / "upload_page.png")
 
@@ -344,7 +360,13 @@ def save_pointcloud():
     plot = ImageOps.fit(render_pointcloud_plot(), (930, 620), method=Image.Resampling.LANCZOS)
     paste_rounded(img, plot, (96, 334), radius=30)
     stat_card(draw, (1070, 334, 1484, 500), "Point count", format_number(POINTS["point_count"]), accent=GREEN)
-    stat_card(draw, (1070, 526, 1484, 692), "Trajectory length", format_number(TRAJECTORY["trajectory_length_relative"]), accent=CYAN)
+    stat_card(
+        draw,
+        (1070, 526, 1484, 692),
+        "Trajectory length",
+        format_number(TRAJECTORY["trajectory_length_relative"]),
+        accent=CYAN,
+    )
     text_card(draw, (1070, 718, 1484, 884), "Scale note", TRAJECTORY["scale_note"], accent=AMBER)
     img.save(OUT / "pointcloud_viewer.png")
 
@@ -359,7 +381,13 @@ def save_trajectory():
     plot = ImageOps.fit(render_trajectory_plot(), (930, 620), method=Image.Resampling.LANCZOS)
     paste_rounded(img, plot, (96, 334), radius=30)
     stat_card(draw, (1070, 334, 1484, 500), "Valid pose pairs", format_number(METRICS["valid_pose_pairs"]), accent=BLUE)
-    stat_card(draw, (1070, 526, 1484, 692), "Relative path length", format_number(TRAJECTORY["trajectory_length_relative"]), accent=CYAN)
+    stat_card(
+        draw,
+        (1070, 526, 1484, 692),
+        "Relative path length",
+        format_number(TRAJECTORY["trajectory_length_relative"]),
+        accent=CYAN,
+    )
     text_card(draw, (1070, 718, 1484, 884), "Scale note", TRAJECTORY["scale_note"], accent=AMBER)
     img.save(OUT / "trajectory_viewer.png")
 
@@ -373,7 +401,9 @@ def save_dashboard_snapshot():
     )
     rounded_box(draw, (96, 334, 1484, 884), fill=CARD)
     draw.text((128, 370), "demo_job_synthetic", fill=TEXT, font=FONT_MD)
-    draw.text((128, 418), "Shipped output bundle · synthetic input · relative monocular scale", fill=MUTED, font=FONT_SM)
+    draw.text(
+        (128, 418), "Shipped output bundle · synthetic input · relative monocular scale", fill=MUTED, font=FONT_SM
+    )
     snapshot = [
         ("Frames", format_number(METRICS["extracted_frames"]), BLUE),
         ("Keyframes", format_number(METRICS["selected_keyframes"]), CYAN),
@@ -438,7 +468,11 @@ def save_run_comparison():
         ("Depth provider", METRICS["depth_provider"], "Offline-safe fallback"),
         ("Loop candidates verified", format_number(METRICS["loop_candidates_verified"]), "Potential revisit support"),
         ("Scale mode", METRICS["scale_mode"], "Relative monocular units"),
-        ("Report generation", f"{METRICS['timing_profile']['report_generation_time']:.3f}s", "Artifacts exported successfully"),
+        (
+            "Report generation",
+            f"{METRICS['timing_profile']['report_generation_time']:.3f}s",
+            "Artifacts exported successfully",
+        ),
     ]
     y = 438
     for metric, observed, note in rows:
@@ -460,10 +494,26 @@ def save_pdf_preview():
     draw = ImageDraw.Draw(img)
     draw.text((140, 382), "SceneMotion-3D Demo Report", fill=(15, 23, 42), font=FONT_LG)
     draw.text((140, 452), f"Scale note: {METRICS['scale_note']}", fill=(71, 85, 105), font=FONT_SM)
-    draw.text((140, 520), f"Sparse cloud points: {format_number(METRICS['sparse_3d_point_count'])}", fill=(15, 23, 42), font=FONT_SM)
-    draw.text((140, 568), f"Dense cloud points: {format_number(METRICS['dense_cloud_point_count'])}", fill=(15, 23, 42), font=FONT_SM)
+    draw.text(
+        (140, 520),
+        f"Sparse cloud points: {format_number(METRICS['sparse_3d_point_count'])}",
+        fill=(15, 23, 42),
+        font=FONT_SM,
+    )
+    draw.text(
+        (140, 568),
+        f"Dense cloud points: {format_number(METRICS['dense_cloud_point_count'])}",
+        fill=(15, 23, 42),
+        font=FONT_SM,
+    )
     draw.text((140, 616), "Warnings", fill=(15, 23, 42), font=FONT_MD)
-    draw.multiline_text((140, 668), "\n".join(f"- {warning}" for warning in METRICS["warnings"]), fill=(71, 85, 105), font=FONT_SM, spacing=12)
+    draw.multiline_text(
+        (140, 668),
+        "\n".join(f"- {warning}" for warning in METRICS["warnings"]),
+        fill=(71, 85, 105),
+        font=FONT_SM,
+        spacing=12,
+    )
     pill(draw, (1060, 384), "html and pdf exported")
     img.save(OUT / "pdf_report_preview.png")
 
@@ -487,7 +537,13 @@ def save_artifact_bundle():
     paste_rounded(img, depth_thumb, (1160, 344), radius=24)
     stat_card(draw, (814, 606, 1120, 774), "Reports", "2", accent=BLUE)
     stat_card(draw, (1176, 606, 1484, 774), "Point clouds", "2", accent=CYAN)
-    text_card(draw, (814, 792, 1484, 884), "Bundle note", "Download the ZIP from the job dashboard to package every file shown on this screen.", accent=BLUE)
+    text_card(
+        draw,
+        (814, 792, 1484, 884),
+        "Bundle note",
+        "Download the ZIP from the job dashboard to package every file shown on this screen.",
+        accent=BLUE,
+    )
     img.save(OUT / "artifact_bundle.png")
 
 
@@ -500,7 +556,9 @@ def save_legacy_dashboard():
     )
     timing = ImageOps.fit(render_timing_plot(), (930, 500), method=Image.Resampling.LANCZOS)
     paste_rounded(img, timing, (96, 334), radius=30)
-    stat_card(draw, (1070, 334, 1484, 476), "Average inlier ratio", f"{METRICS['average_inlier_ratio']:.3f}", accent=GREEN)
+    stat_card(
+        draw, (1070, 334, 1484, 476), "Average inlier ratio", f"{METRICS['average_inlier_ratio']:.3f}", accent=GREEN
+    )
     stat_card(draw, (1070, 502, 1484, 644), "Depth maps", format_number(METRICS["depth_maps_generated"]), accent=CYAN)
     stat_card(draw, (1070, 670, 1484, 812), "Warnings", format_number(len(METRICS["warnings"])), accent=AMBER)
     draw.text((1070, 844), "Measured values · no placeholder KPIs", fill=MUTED, font=FONT_XS)

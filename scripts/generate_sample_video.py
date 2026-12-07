@@ -31,12 +31,29 @@ def main():
                 cv2.circle(img, (x, y), 3 + (j % 3), colors[j], -1)
                 if j % 5 == 0:
                     cv2.rectangle(img, (x - 8, y - 8), (x + 8, y + 8), colors[j], 1)
-        cv2.putText(img, f"SceneMotion synthetic frame {i:02d}", (24, 36), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (220, 220, 220), 2)
+        cv2.putText(
+            img, f"SceneMotion synthetic frame {i:02d}", (24, 36), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (220, 220, 220), 2
+        )
         writer.write(img)
     writer.release()
     calib = ROOT / "sample_data" / "sample_intrinsics.json"
-    calib.write_text(json.dumps({"fx": 768.0, "fy": 768.0, "cx": width/2, "cy": height/2, "width": width, "height": height, "source": "synthetic_approx"}, indent=2), encoding="utf-8")
+    calib.write_text(
+        json.dumps(
+            {
+                "fx": 768.0,
+                "fy": 768.0,
+                "cx": width / 2,
+                "cy": height / 2,
+                "width": width,
+                "height": height,
+                "source": "synthetic_approx",
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     print(out_path)
+
 
 if __name__ == "__main__":
     main()

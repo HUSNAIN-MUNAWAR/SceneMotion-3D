@@ -4,6 +4,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
 def main():
     rng = np.random.default_rng(7)
     points = rng.uniform([-2, -1, 3], [2, 1, 8], size=(200, 3))
@@ -14,6 +15,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"points": points.tolist(), "poses": poses}, indent=2), encoding="utf-8")
     print(out)
+
 
 if __name__ == "__main__":
     main()
