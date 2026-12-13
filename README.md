@@ -41,6 +41,8 @@ This repository ships with a completed demo run under `outputs/demo_job_syntheti
 - The screenshots in this README are generated from the shipped demo artifacts, not fake UI cards.
 - The landing page now includes a proper About section with a relevant blue CTA that points to the completed demo reconstruction.
 
+The latest frontend audit is recorded in [`docs/ui-audit-2026-12-14.md`](docs/ui-audit-2026-12-14.md). It intentionally does not assign a UI score until the Next.js dependency tree can be rendered and inspected in a browser.
+
 ## Demo Snapshot
 
 The bundled `demo_job_synthetic` run currently includes:
