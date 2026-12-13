@@ -9,7 +9,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-1d4ed8">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-backend-0f766e">
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-frontend-111827">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-17%20passed-16a34a">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-local%20gate-16a34a">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-e5e7eb">
 </p>
 
@@ -26,6 +26,13 @@
 This repository ships with a completed demo run under `outputs/demo_job_synthetic`, so the docs, screenshots, and artifact pages can all point to **real data** instead of placeholder values.
 
 > **Scale disclaimer:** SceneMotion-3D estimates **relative monocular motion by default**. Metric scale requires an external source such as calibration, known distance, stereo, RGB-D, IMU, or evaluation alignment.
+
+## Real versus simulated runtime behavior
+
+- Feature extraction, matching, pose recovery, triangulation, artifact export, and the shipped metrics are produced by the runnable local pipeline. The frontend progress bar is stage status reported by that worker; it is not a synthetic animation or evidence of model quality.
+- The bundled demo's `fallback_pseudo_depth` provider is a deterministic image heuristic used for offline demonstration. It is not a learned depth model and does not produce metric depth.
+- No MiDaS or Depth Anything weights are bundled. Those optional neural providers are not advertised as available and a request for an unavailable provider fails explicitly rather than silently using pseudo-depth. The external/RGB-D adapters are code-level integrations only; this API does not accept untrusted server-side depth paths.
+- Screenshots are generated renderings from the committed demo artifacts, not live browser captures. They are evidence of that synthetic input run only and are not a production qualification or a claim that external runtime models are available.
 
 ## What Makes This Repo Strong
 

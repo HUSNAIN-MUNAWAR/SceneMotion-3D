@@ -14,7 +14,9 @@ class DepthProviderRegistry:
         }
 
     def available(self):
-        return sorted(self._providers.keys() | {"midas_optional", "depth_anything_optional"})
+        # Only advertise providers that can be constructed and run in this checkout.
+        # Optional neural providers require separately installed code and weights.
+        return sorted(self._providers)
 
     def create(self, name: str = "fallback", **kwargs):
         key = (name or "fallback").lower()

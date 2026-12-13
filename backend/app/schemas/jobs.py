@@ -11,8 +11,8 @@ class JobStartRequest(BaseModel):
 
 class JobStatus(BaseModel):
     job_id: str
-    status: Literal["queued", "running", "completed", "failed"]
-    progress: int
+    status: Literal["queued", "running", "completed", "failed", "cancelled"]
+    progress: int = Field(ge=0, le=100)
     stage: str
     message: str = ""
     warnings: List[str] = Field(default_factory=list)

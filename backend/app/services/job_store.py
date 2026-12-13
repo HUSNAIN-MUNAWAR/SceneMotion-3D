@@ -17,6 +17,7 @@ class JobRecord:
     warnings: List[str] = field(default_factory=list)
     error: Optional[str] = None
     metrics: Optional[Dict[str, Any]] = None
+    cancel_event: threading.Event = field(default_factory=threading.Event, repr=False)
 
 
 class JobStore:

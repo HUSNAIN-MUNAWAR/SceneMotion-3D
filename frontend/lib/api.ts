@@ -30,7 +30,7 @@ export type JobMetrics = Record<string, any> & {
 
 export type JobState = {
   job_id: string;
-  status: 'queued' | 'running' | 'completed' | 'failed';
+  status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
   progress: number;
   stage: string;
   message?: string;

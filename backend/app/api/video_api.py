@@ -1,4 +1,5 @@
 from pathlib import Path
+import uuid
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from backend.app.core.config import get_settings
 from backend.app.core.security import ALLOWED_VIDEO_SUFFIXES, safe_child_path
@@ -27,14 +28,17 @@ async def upload_video(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Unsupported video file type")
     settings = get_settings()
     max_bytes = settings.max_upload_mb * 1024 * 1024
-    upload_id = Path(file.filename or "uploaded.mp4").stem.replace("/", "_").replace("\\", "_") + suffix
-    target = safe_child_path(storage.uploads_dir(), upload_id)
+    uploads_dir = storage.uploads_dir()
+    target = safe_child_path(uploads_dir, f"{uuid.uuid4().hex}{suffix}")
     size = 0
-    with target.open("wb") as f:
-        while chunk := await file.read(1024 * 1024):
-            size += len(chunk)
-            if size > max_bytes:
-                target.unlink(missing_ok=True)
-                raise HTTPException(status_code=413, detail="Upload too large")
-            f.write(chunk)
-    return {"upload_id": target.name, "path": str(target), "size_bytes": size}
+    try:
+        with target.open("xb") as f:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > max_bytes:
+                    raise HTTPException(status_code=413, detail="Upload too large")
+                f.write(chunk)
+    except Exception:
+        target.unlink(missing_ok=True)
+        raise
+    return {"upload_id": target.name, "size_bytes": size}
