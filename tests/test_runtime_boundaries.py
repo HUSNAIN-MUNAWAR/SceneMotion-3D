@@ -4,7 +4,7 @@ import time
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
-from backend.app.api import video_api
+from backend.app.api import artifacts_api, video_api
 from backend.app.services import job_service
 from backend.app.services.job_store import JobRecord, job_store
 
@@ -63,6 +63,27 @@ def test_cancelled_job_is_a_terminal_api_state(tmp_path):
         assert response.json()["status"] == "cancelled"
         assert status.status_code == 200
         assert status.json()["status"] == "cancelled"
+    finally:
+        job_store.remove(job_id)
+
+
+def test_artifact_path_traversal_is_a_controlled_client_error(tmp_path, monkeypatch):
+    job_id = "test_artifact_path_safety"
+    output_dir = tmp_path / "job-output"
+    output_dir.mkdir()
+    job_store.add(JobRecord(job_id=job_id, video_path=tmp_path / "video.mp4", output_dir=output_dir))
+
+    def reject_unsafe_path(*_parts):
+        raise ValueError("Unsafe path traversal attempt")
+
+    monkeypatch.setattr(artifacts_api, "safe_child_path", reject_unsafe_path)
+    client = TestClient(app)
+
+    try:
+        response = client.get(f"/api/jobs/{job_id}/artifact/%2E%2E%2Fsecret.txt")
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "Unsafe artifact path"
     finally:
         job_store.remove(job_id)
 

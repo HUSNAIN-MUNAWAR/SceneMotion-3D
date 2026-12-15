@@ -71,7 +71,10 @@ def get_bundle(job_id: str):
 @router.get("/{job_id}/artifact/{path:path}")
 def get_artifact(job_id: str, path: str):
     job = _job_or_404(job_id)
-    target = safe_child_path(job.output_dir, path)
+    try:
+        target = safe_child_path(job.output_dir, path)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Unsafe artifact path") from exc
     if not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="Artifact not found")
     return FileResponse(target)
