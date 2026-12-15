@@ -29,14 +29,17 @@ def health():
 @app.get("/ready", tags=["health"])
 @app.get("/api/ready", tags=["health"])
 def readiness():
+    configured_provider = get_settings().depth_provider
     checks = {
         "output_dir": get_settings().output_dir.is_dir(),
         "sample_dir": get_settings().sample_dir.is_dir(),
         "depth_provider": False,
     }
     try:
-        DepthProviderRegistry().create(get_settings().depth_provider)
-        checks["depth_provider"] = True
+        DepthProviderRegistry().create(configured_provider)
+        # These adapters require a trusted depth input that the upload API does
+        # not accept, so construction alone must not make the service ready.
+        checks["depth_provider"] = str(configured_provider).lower() not in {"external", "rgbd"}
     except (KeyError, RuntimeError, TypeError):
         pass
     if not all(checks.values()):

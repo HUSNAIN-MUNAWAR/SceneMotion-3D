@@ -28,6 +28,13 @@ def _progress(cb, p, stage, msg=""):
         cb(p, stage, msg)
 
 
+def _finalize_quality_narrative(metrics: dict, depth_warnings: list[str]) -> dict:
+    metrics = dict(metrics)
+    metrics["warnings"] = sorted(set(metrics.get("warnings", [])) | set(depth_warnings))
+    metrics["quality_narrative"] = build_quality_narrative(metrics)
+    return metrics
+
+
 def run_pipeline_job(
     video_path: str | Path, output_dir: str | Path, config: dict | None = None, progress_cb=None
 ) -> dict:
@@ -168,11 +175,9 @@ def run_pipeline_job(
         "timing_profile": timer.summary(),
         "warnings": runtime_warnings,
     }
-    metrics["quality_narrative"] = build_quality_narrative(metrics)
     metrics = save_metrics(metrics, output_dir / "metrics.json")
-    if depth.get("warnings"):
-        metrics["warnings"] = sorted(set(metrics.get("warnings", []) + depth["warnings"]))
-        save_metrics(metrics, output_dir / "metrics.json")
+    metrics = _finalize_quality_narrative(metrics, depth.get("warnings", []))
+    metrics = save_metrics(metrics, output_dir / "metrics.json")
 
     _progress(progress_cb, 94, "reports", "Generating reports")
     with timer.stage("report_generation_time"):

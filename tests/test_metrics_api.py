@@ -41,6 +41,15 @@ def test_readiness_reports_unavailable_provider(monkeypatch):
     assert response.json()["detail"]["checks"]["depth_provider"] is False
 
 
+def test_readiness_rejects_depth_adapter_without_trusted_input(monkeypatch):
+    monkeypatch.setattr(get_settings(), "depth_provider", "external")
+
+    response = TestClient(app).get("/ready")
+
+    assert response.status_code == 503
+    assert response.json()["detail"]["checks"]["depth_provider"] is False
+
+
 def test_job_creation_endpoint():
     generate()
     client = TestClient(app)
