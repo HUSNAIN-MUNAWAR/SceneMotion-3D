@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from backend.app.main import app
+from backend.app.core.config import get_settings
 from scripts.generate_sample_video import main as generate
 from vision_core.metrics.metrics_collector import save_metrics
 
@@ -24,6 +25,20 @@ def test_health_endpoint():
     res = client.get("/health")
     assert res.status_code == 200
     assert res.json()["status"] == "ok"
+
+    readiness = client.get("/api/ready")
+    assert readiness.status_code == 200
+    assert readiness.json()["status"] == "ready"
+
+
+def test_readiness_reports_unavailable_provider(monkeypatch):
+    monkeypatch.setattr(get_settings(), "depth_provider", "midas")
+
+    response = TestClient(app).get("/ready")
+
+    assert response.status_code == 503
+    assert response.json()["detail"]["status"] == "not_ready"
+    assert response.json()["detail"]["checks"]["depth_provider"] is False
 
 
 def test_job_creation_endpoint():
